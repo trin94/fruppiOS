@@ -1,7 +1,8 @@
 # fruppiOS
 
-A Fedora Atomic desktop image for one person who also administers the machine. Ships a minimal niri desktop and the
-tools to build a user environment on top; personal configuration stays outside the image.
+A Fedora Atomic desktop image for one person who also administers the machine. Ships a minimal niri desktop, Umbriel as
+a second session on trial, and the tools to build a user environment on top; personal configuration stays outside the
+image.
 
 ## Language
 

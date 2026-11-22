@@ -106,6 +106,15 @@ sed -i 's|^    Mod+T hotkey-overlay-title|    Mod+Return { spawn "kitty"; }\n   
 
 Delete `~/.config/niri` afterwards.
 
+Log out and pick Umbriel in the greeter's session menu.
+
+- [ ] **Umbriel login**: lands in Umbriel with the Noctalia bar. `echo $XDG_CURRENT_DESKTOP` prints `umbriel`.
+- [ ] **Umbriel bindings**: Super+Return opens kitty, Super alone the launcher.
+- [ ] **Umbriel, one Noctalia**: `pgrep -a -u "$(id -u)" -x noctalia` shows one process.
+- [ ] **Umbriel portal**: `systemctl --user status xdg-desktop-portal-umbriel.service` is `active` after a screen
+      share started from a browser, and the share shows a live screen.
+- [ ] **Back to niri**: log out, pick Niri, `echo $XDG_CURRENT_DESKTOP` prints `niri` and the bindings above work.
+
 ## 3. Flatpak
 
 ```bash

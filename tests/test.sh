@@ -78,6 +78,18 @@ static_greeter() {
     expect greetd.service enabled "$(in_image systemctl is-enabled greetd.service)"
 }
 
+static_sessions() {
+    local ok=0 session
+    for session in niri umbriel; do
+        expect "session entry ${session}.desktop" present \
+            "$(in_image sh -c "test -e /usr/share/wayland-sessions/${session}.desktop && echo present || echo absent")" || ok=1
+        # xdg-desktop-portal picks its backends from the file named after the running desktop
+        expect "${session}-portals.conf" present \
+            "$(in_image sh -c "test -e /usr/share/xdg-desktop-portal/${session}-portals.conf && echo present || echo absent")" || ok=1
+    done
+    return "$ok"
+}
+
 static_login() {
     expect "global noctalia.service" enabled "$(in_image systemctl --global is-enabled noctalia.service)"
 }
@@ -99,7 +111,7 @@ static_packages() {
     for pkg in firefox firefox-langpacks alacritty fuzzel swaylock waybar; do
         expect "package ${pkg}" absent "$(package_state "$pkg")" || ok=1
     done
-    for pkg in nix nix-daemon greetd niri noctalia; do
+    for pkg in nix nix-daemon greetd niri noctalia umbriel-nightly; do
         expect "package ${pkg}" present "$(package_state "$pkg")" || ok=1
     done
     return "$ok"

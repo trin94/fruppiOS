@@ -86,6 +86,7 @@ them, come from the Terra repository.
 | App or component | Role |
 | --- | --- |
 | niri | Wayland desktop |
+| Umbriel | Second Wayland desktop, on trial |
 | Noctalia | Desktop bar, launcher, and lock screen |
 | Noctalia Greeter | Login screen |
 | Ptyxis | Default terminal |
@@ -110,9 +111,15 @@ starts with the Noctalia bar.
 
 The rest of the niri configuration is the upstream default.
 
+The greeter's session menu also offers Umbriel. It's a nightly build, because
+Umbriel has no release yet, and it runs with its upstream defaults: the keys
+above are niri's. Super+Return opens Kitty there, Super alone the Noctalia
+launcher.
+
 The image also sets up:
 
-- GNOME portals for the file chooser and screen sharing
+- GNOME portals for the file chooser and screen sharing in niri. Umbriel uses
+  its own portal for screen sharing and the GTK one for the file chooser.
 - polkit prompts through Noctalia
 - keyring unlock at login
 - lock on suspend
@@ -164,6 +171,18 @@ cp /etc/niri/config.kdl ~/.config/niri/config.kdl
 
 Edit the copy. niri reloads it live. Changes to the image's default won't
 replace your file.
+
+### Umbriel
+
+Umbriel uses `~/.config/umbriel/config.toml` if it exists, and
+`/usr/share/umbriel/config.toml` otherwise. Start from the shipped one:
+
+```bash
+mkdir -p ~/.config/umbriel
+cp /usr/share/umbriel/config.toml ~/.config/umbriel/config.toml
+```
+
+Umbriel reloads the copy live. HDR is off until you turn it on there.
 
 ### Noctalia
 
