@@ -111,9 +111,8 @@ starts with the Noctalia bar.
 
 The rest of the niri configuration is the upstream default.
 
-The greeter's session menu also offers Umbriel. It's a nightly build, because
-Umbriel has no release yet, and it runs with its upstream defaults: the keys
-above are niri's. Super+Return opens Kitty there, Super alone the Noctalia
+The greeter's session menu also offers Umbriel. It runs with its upstream
+defaults: the keys above are niri's. Super+Return opens Kitty there, Super alone the Noctalia
 launcher.
 
 The image also sets up:

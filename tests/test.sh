@@ -108,10 +108,11 @@ static_no_remotes() {
 
 static_packages() {
     local ok=0 pkg
-    for pkg in firefox firefox-langpacks alacritty fuzzel swaylock waybar; do
+    for pkg in firefox firefox-langpacks alacritty fuzzel swaylock waybar \
+        umbriel-nightly xdg-desktop-portal-umbriel-nightly; do
         expect "package ${pkg}" absent "$(package_state "$pkg")" || ok=1
     done
-    for pkg in nix nix-daemon greetd niri noctalia umbriel-nightly; do
+    for pkg in nix nix-daemon greetd niri noctalia umbriel xdg-desktop-portal-umbriel; do
         expect "package ${pkg}" present "$(package_state "$pkg")" || ok=1
     done
     return "$ok"

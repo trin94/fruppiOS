@@ -32,8 +32,7 @@ modules:
         - niri
         - noctalia
         - ptyxis
-        # second session beside niri, nightly because upstream has no tagged release yet
-        - umbriel-nightly
+        - umbriel
         - xwayland-satellite
 
         - brightnessctl
