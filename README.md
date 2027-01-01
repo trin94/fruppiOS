@@ -4,43 +4,30 @@
 > fruppiOS is in very early development. Expect breaking changes.
 > Use it at your own risk.
 
-## Contents
+fruppiOS is a minimal Fedora Atomic desktop for one person on their own
+machine. It pairs **Umbriel** with **Noctalia** and keeps **niri** as a fallback.
 
-- [Philosophy](#philosophy)
-- [Quickstart](#quickstart)
-- [Pre-installed apps](#pre-installed-apps)
-- [Desktop defaults](#desktop-defaults)
-- [Flatpak](#flatpak)
-- [Nix](#nix)
-- [Your own session](#your-own-session)
-- [Updates and rollback](#updates-and-rollback)
-- [Building](#building)
-- [Possible additions](#possible-additions)
-- [Acknowledgements](#acknowledgements)
+The image provides the desktop, system packages and system configuration.
+It stays close to upstream defaults. You choose your GUI apps with
+[Flatpak](#flatpak) and terminal tools with [Nix](#nix). Your apps, tools
+and [personal settings](#your-own-session) survive updates and rollback.
 
-## Philosophy
+**The base system downloads updates automatically and applies them when
+you reboot. You update your apps and tools yourself.**
 
-fruppiOS is a Fedora Atomic desktop image for one person on their own machine.
-The image owns the base system: the desktop, system packages, and system
-configuration. You own what you add on top: apps, tools, and personal
-configuration. Your additions survive base system updates and rollback.
-
-The desktop stays close to upstream defaults. Install GUI apps with Flatpak
-and terminal tools with Nix.
-
-**The base system updates itself and applies the update when you reboot.
-Flatpak apps don't. You update those yourself.**
+[Quickstart](#quickstart) · [Desktop defaults](#desktop-defaults) ·
+[Updates and rollback](#updates-and-rollback) · [Building](#building)
 
 ## Quickstart
 
-You need an existing Fedora Atomic installation, such as Silverblue.
-Keep these steps open somewhere else. fruppiOS has no browser until you
-install one.
+Start from an existing Fedora Atomic installation, such as Silverblue.
+Keep these steps handy on another device. fruppiOS ships without a browser.
 
 ### 1. Switch to fruppiOS
 
-Your current installation doesn't have the fruppiOS signing key yet, so this
-first switch can't verify the image. The key comes with fruppiOS.
+Use `45` to stay on Fedora 45. `latest` follows Fedora release changes.
+The first switch can't verify the image because the signing key comes
+with fruppiOS.
 
 ```bash
 sudo bootc switch ghcr.io/trin94/fruppios:45
@@ -49,65 +36,29 @@ sudo systemctl reboot
 
 ### 2. Enable image verification
 
-Choose **Umbriel** from the session menu on the login screen. Log in and
-press **Super+Return** to open Kitty. If you need the [niri fallback](#desktop-defaults),
-press **Super+T** there to open Ptyxis.
-
-Switch again, this time with signature verification. All later updates are verified.
+Choose **Umbriel** at login and press **Super+Return** to open Kitty.
+In niri, press **Super+T** to open Ptyxis. Switch again to verify the
+image and all future updates:
 
 ```bash
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/trin94/fruppios:45
 sudo systemctl reboot
 ```
 
-Use the `45` tag, not `latest`. `45` stays on Fedora 45 and is rebuilt daily.
-`latest` moves to the next Fedora release when the recipe does.
-
-Older release tags such as `44` stay published but get no more rebuilds.
-Switch to `45`, see [Fedora releases and signatures](#fedora-releases-and-signatures).
-
 ### 3. Install a browser
 
-After the second reboot, log in and open the terminal again. Each account gets
-`~/fruppiOS-first-steps.txt` on first login. Run the browser commands from that
-file. They add Flathub and install Firefox.
+After the second reboot, run the browser commands in
+`~/fruppiOS-first-steps.txt` to add Flathub and install Firefox.
+Each account gets this file once, on first login. You can delete it afterward.
 
-Press **Super** in Umbriel or **Super+D** in niri to open the launcher and
-start Firefox. New apps show up without logging out.
-
-The file also has a few setup reminders. Delete it when you're done. It won't
-come back.
-
-Coming from Silverblue? Its Flatpak remotes are still there. See
-[Flatpak](#flatpak) to remove them.
-
-## Pre-installed apps
-
-The image is based on Fedora's `base-atomic`. Umbriel and Noctalia Greeter
-come from the Terra repository.
-
-| App or component | Role |
-| --- | --- |
-| Umbriel | Primary Wayland desktop with HDR support |
-| niri | Fallback Wayland desktop |
-| Noctalia | Desktop bar, launcher, and lock screen |
-| Noctalia Greeter | Login screen |
-| Kitty | Terminal in Umbriel |
-| Ptyxis | Terminal in niri |
-| Nautilus | File manager |
-| Flatpak | GUI app manager |
-| Nix | Package manager for terminal tools |
-
-There's no browser.
+Press **Super** in Umbriel or **Super+D** in niri to open the launcher,
+then select Firefox. New apps show up without logging out.
 
 ## Desktop defaults
 
-**Umbriel** is the primary desktop. It uses upstream defaults. To enable HDR,
-edit your [Umbriel configuration](#umbriel).
-
-On boot, Noctalia Greeter remembers the last session you selected. There's
-no autologin. If Umbriel gives you trouble, choose **niri** from the session
-menu before logging in. Both desktops use Noctalia.
+**Umbriel** is the primary desktop. To enable HDR, edit your
+[Umbriel configuration](#umbriel). If you need **niri**, select it in
+Noctalia Greeter. It remembers your last session. There's no autologin.
 
 | Action | Umbriel | niri (fallback) |
 | --- | --- | --- |
@@ -115,31 +66,26 @@ menu before logging in. Both desktops use Noctalia.
 | Open the launcher | Super | Super+D |
 
 In niri, **Super+Alt+L** locks the screen and **Super+Shift+/** shows the
-hotkey overlay. The rest of the niri configuration follows upstream defaults.
+hotkey overlay.
 
-The image also sets up:
+Both sessions use Nautilus for files and Noctalia for the bar, launcher,
+lock screen and polkit prompts. Your first login creates the standard home
+directories. Your keyring unlocks at login and the screen locks on suspend.
 
-- Umbriel's portal for screen sharing and the GTK portal for the file
-  chooser. niri uses GNOME portals for both.
-- polkit prompts through Noctalia
-- keyring unlock at login
-- lock on suspend
-- the standard home directories on first login, through `xdg-user-dirs`
+Umbriel uses its own portal for screen sharing and GTK for file dialogs.
+niri uses GNOME portals for both.
 
 ## Flatpak
 
-Install more GUI apps with Flatpak. The image ships without remotes, so you
-choose where your apps come from.
-
-A switch keeps your existing remotes and apps. If you came from Silverblue and
-don't want its Fedora remotes, remove them:
+fruppiOS adds no Flatpak remotes. Switching keeps your apps and remotes.
+To remove Silverblue's Fedora remotes:
 
 ```bash
 flatpak remote-delete --system fedora
 flatpak remote-delete --system fedora-testing
 ```
 
-Flatpak apps don't update automatically. Update them yourself:
+Update your apps with:
 
 ```bash
 flatpak update -y
@@ -147,50 +93,39 @@ flatpak update -y
 
 ## Nix
 
-Nix runs through the system daemon. Flakes and `nix-command` are already
-enabled, so there's nothing to install. To learn Nix, start with the official
-[First steps guide](https://nix.dev/tutorials/first-steps/).
+The Nix daemon runs with flakes and `nix-command` enabled. The image
+doesn't pin `nixpkgs`. You manage your own profiles.
 
-Nix keeps its store, database, profiles, and garbage collection roots under
-`/var/nix`, outside the base system. The image bind-mounts that directory onto
-`/nix`, so Nix sees its usual paths.
-
-Base system updates and rollback don't touch your Nix profiles. You update
-them yourself. The image doesn't pin `nixpkgs`.
+The store and profiles live under [`/var/nix`, mounted at `/nix`](docs/adr/0001-nix-store-bind-mounted-from-var.md).
+New to Nix? Start with [First steps](https://nix.dev/tutorials/first-steps/).
 
 ## Your own session
 
-### Umbriel
+If you don't have a personal configuration yet, copy the defaults for your
+desktop. Both desktops reload your changes live. Image updates leave your
+copy alone.
 
-Umbriel uses `~/.config/umbriel/config.toml` if it exists, and
-`/usr/share/umbriel/config.toml` otherwise. Start from the shipped one:
+### Umbriel
 
 ```bash
 mkdir -p ~/.config/umbriel
 cp /usr/share/umbriel/config.toml ~/.config/umbriel/config.toml
 ```
 
-Umbriel reloads the copy live. HDR is off until you turn it on there.
+HDR is off by default. Enable it in `~/.config/umbriel/config.toml`.
 
 ### niri
-
-niri uses `~/.config/niri/config.kdl` if it exists, and `/etc/niri/config.kdl`
-otherwise. If you don't have your own file yet, start from the shipped one:
 
 ```bash
 mkdir -p ~/.config/niri
 cp /etc/niri/config.kdl ~/.config/niri/config.kdl
 ```
 
-Edit the copy. niri reloads it live. Changes to the image's default won't
-replace your file.
-
 ### Noctalia
 
-Noctalia runs as the systemd user unit `noctalia.service`, tied to
-`graphical-session.target`. It starts when you log in and stops when the
-session ends. The image enables the unit. To turn it off or change it for your
-account without editing either desktop's configuration:
+[Noctalia starts and stops with your session](docs/adr/0003-noctalia-runs-as-a-user-unit.md).
+Don't also start it from your desktop configuration. You'd get two copies.
+To change how it runs for your account:
 
 ```bash
 systemctl --user mask noctalia.service     # no bar from the next login on
@@ -198,22 +133,10 @@ systemctl --user unmask noctalia.service   # bar is back
 systemctl --user edit noctalia.service     # drop-in under ~/.config/systemd/user/
 ```
 
-Don't also start `noctalia` from your Umbriel or niri configuration. You'd
-get a second instance next to the unit.
-
 ## Updates and rollback
 
-### Automatic base system updates
-
-`rpm-ostreed-automatic.timer` runs 10 minutes after boot and then daily, with
-`AutomaticUpdatePolicy=stage`. It downloads the newest build of your tag and
-stages it for your next reboot.
-
-Nothing reboots on its own. The image masks bootc's apply-and-reboot timer.
-Automatic updates only cover the base system, not Flatpak apps or Nix
-profiles.
-
-Check the current deployments:
+Ten minutes after boot and then daily, `rpm-ostreed-automatic.timer` checks
+your tag and stages updates for the next reboot. You decide when to reboot.
 
 ```bash
 sudo bootc status      # booted, staged, rollback
@@ -228,11 +151,8 @@ sudo bootc rollback
 sudo systemctl reboot
 ```
 
-Rollback only swaps the base system. Your home directory, Flatpak apps, and
-the Nix store live under `/var` and stay as they are. Rollback isn't a backup
-of them.
-
-Two things to know:
+Rollback only swaps the base system. Back up your home directory, Flatpak
+apps and Nix store separately. They stay under `/var`.
 
 - Each deployment has its own `/etc`. If you add a Wi-Fi profile or change a
   password after an update, rolling back brings back the old settings.
@@ -241,9 +161,9 @@ Two things to know:
 
 ### Fedora releases and signatures
 
-To move to a new Fedora release, run
-`bootc switch --enforce-container-sigpolicy` with its numbered tag, then
-reboot.
+The `45` tag gets daily rebuilds. Older tags such as `44` stay published
+but stop getting updates. To upgrade, repeat [step 2](#2-enable-image-verification)
+with the new numbered tag.
 
 CI signs every published image with [cosign](https://github.com/sigstore/cosign).
 To verify an image yourself, use `cosign.pub` from this repository:
@@ -254,44 +174,23 @@ cosign verify --key cosign.pub ghcr.io/trin94/fruppios:45
 
 ## Building
 
-You need `just` and Podman. From a checkout of this repository:
+The [recipe](recipes/recipe.yml) starts with Fedora's `base-atomic`.
+Umbriel and Noctalia Greeter come from Terra. To build and test locally,
+install `just` and Podman. Formatting also needs `uv`.
 
 ```bash
 just build
-```
-
-This starts your systemd user Podman socket and runs the BlueBuild CLI in a
-container against it. The build uses `recipes/recipe.yml` and the files under
-`files/`.
-
-`just build` doesn't run the checks. Run them against a built image:
-
-```bash
 just test localhost/fruppios:latest
-```
-
-Every check runs, even after one fails. At the end you get a summary of what
-failed and a non-zero exit code.
-
-To format and lint the repository, you also need `uv`:
-
-```bash
 just format
 ```
 
-### CI
+`just build` starts your Podman socket and runs BlueBuild in a container.
+For graphical login and desktop checks, see [VM acceptance](docs/vm-acceptance.md).
 
-- Builds on code pushes and daily at 06:00 UTC.
-  Markdown-only pushes don't trigger a build.
-- Builds only the Fedora release in `image-version`. The previous release's tag
-  stops getting rebuilds at the bump.
-- Runs `just test` on every build.
-- On the default branch, if every check passes, pushes the image to GHCR and
-  signs it. It then pulls the published image with the image's own signature
-  policy.
-- On other branches, builds and tests but doesn't publish.
-- Runs `just format` on every push in its own workflow.
-  A failing lint doesn't stop publishing.
+[CI](.github/workflows/build.yml) builds and tests on code pushes and daily
+at 06:00 UTC. Only passing builds from the default branch get published,
+signed and pulled back for verification. Formatting runs separately on
+every push and doesn't block publishing.
 
 ## Possible additions
 
