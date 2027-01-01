@@ -49,8 +49,11 @@ sudo systemctl reboot
 
 ### 2. Enable image verification
 
-Log in and press **Super+T** to open the Ptyxis terminal. Switch again, this
-time with signature verification. All later updates are verified.
+Choose **Umbriel** from the session menu on the login screen. Log in and
+press **Super+Return** to open Kitty. If you need the [niri fallback](#desktop-defaults),
+press **Super+T** there to open Ptyxis.
+
+Switch again, this time with signature verification. All later updates are verified.
 
 ```bash
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/trin94/fruppios:45
@@ -69,8 +72,8 @@ After the second reboot, log in and open the terminal again. Each account gets
 `~/fruppiOS-first-steps.txt` on first login. Run the browser commands from that
 file. They add Flathub and install Firefox.
 
-Press **Super+D** to open the launcher and start Firefox. New apps show up
-without logging out.
+Press **Super** in Umbriel or **Super+D** in niri to open the launcher and
+start Firefox. New apps show up without logging out.
 
 The file also has a few setup reminders. Delete it when you're done. It won't
 come back.
@@ -80,17 +83,17 @@ Coming from Silverblue? Its Flatpak remotes are still there. See
 
 ## Pre-installed apps
 
-The image is based on Fedora's `base-atomic`. Some packages, Noctalia among
-them, come from the Terra repository.
+The image is based on Fedora's `base-atomic`. Umbriel and Noctalia Greeter
+come from the Terra repository.
 
 | App or component | Role |
 | --- | --- |
-| niri | Wayland desktop |
-| Umbriel | Second Wayland desktop, on trial |
+| Umbriel | Primary Wayland desktop with HDR support |
+| niri | Fallback Wayland desktop |
 | Noctalia | Desktop bar, launcher, and lock screen |
 | Noctalia Greeter | Login screen |
-| Ptyxis | Default terminal |
-| Kitty | Alternative terminal |
+| Kitty | Terminal in Umbriel |
+| Ptyxis | Terminal in niri |
 | Nautilus | File manager |
 | Flatpak | GUI app manager |
 | Nix | Package manager for terminal tools |
@@ -99,26 +102,25 @@ There's no browser.
 
 ## Desktop defaults
 
-On boot you get Noctalia Greeter. There's no autologin. After login, niri
-starts with the Noctalia bar.
+**Umbriel** is the primary desktop. It uses upstream defaults. To enable HDR,
+edit your [Umbriel configuration](#umbriel).
 
-| Keys | Action |
-| --- | --- |
-| Super+T | Ptyxis terminal |
-| Super+D | Noctalia launcher |
-| Super+Alt+L | Lock |
-| Super+Shift+/ | niri hotkey overlay |
+On boot, Noctalia Greeter remembers the last session you selected. There's
+no autologin. If Umbriel gives you trouble, choose **niri** from the session
+menu before logging in. Both desktops use Noctalia.
 
-The rest of the niri configuration is the upstream default.
+| Action | Umbriel | niri (fallback) |
+| --- | --- | --- |
+| Open a terminal | Super+Return (Kitty) | Super+T (Ptyxis) |
+| Open the launcher | Super | Super+D |
 
-The greeter's session menu also offers Umbriel. It runs with its upstream
-defaults: the keys above are niri's. Super+Return opens Kitty there, Super alone the Noctalia
-launcher.
+In niri, **Super+Alt+L** locks the screen and **Super+Shift+/** shows the
+hotkey overlay. The rest of the niri configuration follows upstream defaults.
 
 The image also sets up:
 
-- GNOME portals for the file chooser and screen sharing in niri. Umbriel uses
-  its own portal for screen sharing and the GTK one for the file chooser.
+- Umbriel's portal for screen sharing and the GTK portal for the file
+  chooser. niri uses GNOME portals for both.
 - polkit prompts through Noctalia
 - keyring unlock at login
 - lock on suspend
@@ -158,6 +160,18 @@ them yourself. The image doesn't pin `nixpkgs`.
 
 ## Your own session
 
+### Umbriel
+
+Umbriel uses `~/.config/umbriel/config.toml` if it exists, and
+`/usr/share/umbriel/config.toml` otherwise. Start from the shipped one:
+
+```bash
+mkdir -p ~/.config/umbriel
+cp /usr/share/umbriel/config.toml ~/.config/umbriel/config.toml
+```
+
+Umbriel reloads the copy live. HDR is off until you turn it on there.
+
 ### niri
 
 niri uses `~/.config/niri/config.kdl` if it exists, and `/etc/niri/config.kdl`
@@ -171,24 +185,12 @@ cp /etc/niri/config.kdl ~/.config/niri/config.kdl
 Edit the copy. niri reloads it live. Changes to the image's default won't
 replace your file.
 
-### Umbriel
-
-Umbriel uses `~/.config/umbriel/config.toml` if it exists, and
-`/usr/share/umbriel/config.toml` otherwise. Start from the shipped one:
-
-```bash
-mkdir -p ~/.config/umbriel
-cp /usr/share/umbriel/config.toml ~/.config/umbriel/config.toml
-```
-
-Umbriel reloads the copy live. HDR is off until you turn it on there.
-
 ### Noctalia
 
 Noctalia runs as the systemd user unit `noctalia.service`, tied to
 `graphical-session.target`. It starts when you log in and stops when the
 session ends. The image enables the unit. To turn it off or change it for your
-account without touching the niri configuration:
+account without editing either desktop's configuration:
 
 ```bash
 systemctl --user mask noctalia.service     # no bar from the next login on
@@ -196,8 +198,8 @@ systemctl --user unmask noctalia.service   # bar is back
 systemctl --user edit noctalia.service     # drop-in under ~/.config/systemd/user/
 ```
 
-Don't also start `noctalia` from your niri configuration. You'd get a second
-instance next to the unit.
+Don't also start `noctalia` from your Umbriel or niri configuration. You'd
+get a second instance next to the unit.
 
 ## Updates and rollback
 
@@ -310,7 +312,8 @@ Thanks to the people behind:
   [rpm-ostree](https://coreos.github.io/rpm-ostree/) for the base system
   and update tools.
 - [BlueBuild](https://blue-build.org/) for the image build tooling.
-- [niri](https://github.com/niri-wm/niri) and
+- [Umbriel](https://github.com/noctalia-dev/pollen/tree/main/umbriel),
+  [niri](https://github.com/niri-wm/niri) and
   [Noctalia](https://noctalia.dev/) for the desktop.
 - [Nix](https://nix.dev/) and [Flatpak](https://flatpak.org/) for the tools
   to build the user environment.

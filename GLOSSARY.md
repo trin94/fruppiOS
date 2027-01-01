@@ -1,8 +1,7 @@
 # fruppiOS
 
-A Fedora Atomic desktop image for one person who also administers the machine. Ships a minimal niri desktop, Umbriel as
-a second session on trial, and the tools to build a user environment on top; personal configuration stays outside the
-image.
+A Fedora Atomic desktop image for one person who also administers the machine. Umbriel is the primary desktop for
+its HDR support. niri is the fallback. Personal configuration stays outside the image.
 
 ## Language
 
@@ -16,5 +15,5 @@ _Avoid_: OS, rootfs, host
 **User environment**: Everything the desktop owner adds after first login: Flatpak remotes and apps, Nix profiles, Home
 Manager generations, dotfiles. Survives image updates and OS rollback. _Avoid_: Dotfiles, home, personal config
 
-**Desktop defaults**: The upstream niri and Noctalia behavior as shipped, plus the small integration changes needed so
+**Desktop defaults**: The upstream Umbriel, niri and Noctalia behavior as shipped, plus the small integration changes so
 terminal, launcher, and lock work out of the box. _Avoid_: Theme, rice, customization
